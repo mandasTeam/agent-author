@@ -1,0 +1,68 @@
+[
+  {
+    "consulta": "quero transformar o jeito que a gente faz deploy do protheus numa skill pro claude code, me ajuda a montar?",
+    "deve_disparar": true
+  },
+  {
+    "consulta": "minha skill de sql nunca é chamada, mesmo quando eu peço query. o que tá errado na description?",
+    "deve_disparar": true
+  },
+  {
+    "consulta": "escreve um SKILL.md pra gerar changelog a partir do git log",
+    "deve_disparar": true
+  },
+  {
+    "consulta": "essa skill tá com 700 linhas e o agente ignora metade, dá pra enxugar sem perder nada? skills/relatorios/SKILL.md",
+    "deve_disparar": true
+  },
+  {
+    "consulta": "tenho duas skills, uma de testes e uma de tdd, e as duas disparam juntas. junta ou separa?",
+    "deve_disparar": true
+  },
+  {
+    "consulta": "o que fizemos agora deu certo, salva isso como skill pra próxima vez",
+    "deve_disparar": true
+  },
+  {
+    "consulta": "cria um agente no .claude/agents que revisa PR e uma skill que ele usa",
+    "deve_disparar": true
+  },
+  {
+    "consulta": "monta uns casos de teste pra ver se a minha skill de commit realmente melhora alguma coisa",
+    "deve_disparar": true
+  },
+  {
+    "consulta": "melhora esse prompt de sistema do meu chatbot de atendimento, ele responde muito longo",
+    "deve_disparar": false
+  },
+  {
+    "consulta": "faz o README do repo da skill product-owner com o banner da org",
+    "deve_disparar": false,
+    "vizinha": "readme-design"
+  },
+  {
+    "consulta": "instala a skill readme-design no meu claude code",
+    "deve_disparar": false
+  },
+  {
+    "consulta": "usa a skill de pdf pra extrair as tabelas desse relatório",
+    "deve_disparar": false
+  },
+  {
+    "consulta": "quais skills eu tenho instaladas no hermes?",
+    "deve_disparar": false
+  },
+  {
+    "consulta": "planeja o MVP do app de carona da faculdade e cria as issues",
+    "deve_disparar": false,
+    "vizinha": "product-owner"
+  },
+  {
+    "consulta": "configura promptfoo pra comparar gpt e claude no meu prompt de classificação de tickets",
+    "deve_disparar": false
+  },
+  {
+    "consulta": "lista as habilidades técnicas que eu devia pôr no currículo",
+    "deve_disparar": false
+  }
+]

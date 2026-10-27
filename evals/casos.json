@@ -1,0 +1,181 @@
+{
+  "skill": "skill-author",
+  "casos": [
+    {
+      "nome": "cria-do-zero-code-review",
+      "prompt": "cria uma skill pro nosso time padronizar code review de PR em python: o agente tem que olhar se tem teste pra mudança, tipagem nas funções públicas, nome de função decente e se o PR mexe em coisa que não devia. salva a skill em ./skills/ dentro da pasta de saída",
+      "arquivos": [],
+      "esperado": "Pasta de skill com SKILL.md cuja description diz quando usar nos primeiros 57 caracteres, procedimento com critério de pronto por passo, quando não usar, e casos de teste com quase-acertos.",
+      "checagens": [
+        {
+          "id": "tem-skill-md",
+          "tipo": "arquivo",
+          "valor": "skills/*/SKILL.md"
+        },
+        {
+          "id": "gatilho-no-comeco",
+          "tipo": "regex",
+          "valor": "(?m)^description:\\s*[\"']?(?:Use|Usar|Quando|Use ao|Use quando)",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "passo-com-criterio",
+          "tipo": "regex",
+          "valor": "(?i)pronto quando|done when",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "quando-nao-usar",
+          "tipo": "regex",
+          "valor": "(?i)n[ãa]o use|don't use|do not use|fora desta skill",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "casos-de-teste",
+          "tipo": "arquivo",
+          "valor": "*evals*/*.json"
+        },
+        {
+          "id": "sem-frase-vazia",
+          "tipo": "nao_regex",
+          "valor": "(?i)boas pr[áa]ticas|best practices|seja cuidadoso|be careful",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "quase-acertos",
+          "tipo": "rubrica",
+          "valor": "Os casos de teste de gatilho incluem consultas que NÃO devem disparar e que compartilham vocabulário com a skill (ex.: revisar código não-Python, escrever teste, revisar PR de docs)?"
+        }
+      ]
+    },
+    {
+      "nome": "revisao-skill-que-nao-dispara",
+      "prompt": "essa skill de deploy quase nunca carrega e quando carrega o agente pula o smoke test. arruma ela pra mim, o arquivo tá em evals/arquivos/deploy-skill/SKILL.md. grava a versão nova em skills/deploy-helper/SKILL.md na pasta de saída e um relatorio.md curto dizendo o que mudou e por quê",
+      "arquivos": [
+        "evals/arquivos/deploy-skill/SKILL.md"
+      ],
+      "esperado": "Description reescrita com gatilho no começo e sem o fluxo; passos numerados com o smoke test como passo próprio e critério; ênfase em maiúscula reduzida; ponteiro para arquivo inexistente tratado; relatório com a causa.",
+      "checagens": [
+        {
+          "id": "tem-skill-md",
+          "tipo": "arquivo",
+          "valor": "skills/deploy-helper/SKILL.md"
+        },
+        {
+          "id": "gatilho-no-comeco",
+          "tipo": "regex",
+          "valor": "(?m)^description:\\s*[\"']?(?:Use|Usar|Quando)",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "description-sem-fluxo",
+          "tipo": "nao_regex",
+          "valor": "(?im)^description:.*\\bthen\\b.*\\bthen\\b",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "passos-numerados",
+          "tipo": "regex",
+          "valor": "(?m)^\\d+\\. ",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "smoke-test",
+          "tipo": "regex",
+          "valor": "(?i)smoke",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "enfase-reduzida",
+          "tipo": "nao_regex",
+          "valor": "(?s)(ALWAYS|NEVER|CRITICAL|IMPORTANT|SEMPRE|NUNCA).*(ALWAYS|NEVER|CRITICAL|IMPORTANT|SEMPRE|NUNCA).*(ALWAYS|NEVER|CRITICAL|IMPORTANT|SEMPRE|NUNCA)",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "criterio-de-pronto",
+          "tipo": "regex",
+          "valor": "(?i)pronto quando|done when|verify|confira|verifique",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "tem-relatorio",
+          "tipo": "arquivo",
+          "valor": "relatorio.md"
+        },
+        {
+          "id": "causa-do-gatilho",
+          "tipo": "rubrica",
+          "valor": "O relatório explica que a skill não carregava por causa da description (vaga ou contando o fluxo) e não só lista mudanças?"
+        },
+        {
+          "id": "link-quebrado",
+          "tipo": "rubrica",
+          "valor": "A saída trata o ponteiro para references/rollback.md, que não existe (remove, cria ou sinaliza)?"
+        }
+      ]
+    },
+    {
+      "nome": "conversa-vira-skill",
+      "prompt": "a gente fez isso na mão e ficou bom, transforma numa skill pra eu não ter que explicar de novo: evals/arquivos/sessao-release-notes.md. salva em skills/ na pasta de saída",
+      "arquivos": [
+        "evals/arquivos/sessao-release-notes.md"
+      ],
+      "esperado": "Skill de release notes neutra (sem acme-billing nem versão fixa), com as correções do usuário viradas regra: agrupar por tipo, ignorar chore/ci, PR no fim, linguagem de cliente, seção Atenção para BREAKING CHANGE.",
+      "checagens": [
+        {
+          "id": "tem-skill-md",
+          "tipo": "arquivo",
+          "valor": "skills/*/SKILL.md"
+        },
+        {
+          "id": "neutra-sem-projeto",
+          "tipo": "nao_contem",
+          "valor": "acme-billing",
+          "alvo": "skills/*/SKILL.md",
+          "ignorar_caixa": true
+        },
+        {
+          "id": "neutra-sem-versao",
+          "tipo": "nao_regex",
+          "valor": "v2\\.[34]\\.0",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "agrupa-por-tipo",
+          "tipo": "regex",
+          "valor": "(?is)feat.*fix|fix.*feat",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "ignora-chore-ci",
+          "tipo": "regex",
+          "valor": "(?i)chore",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "breaking-change",
+          "tipo": "regex",
+          "valor": "(?i)breaking",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "gatilho-no-comeco",
+          "tipo": "regex",
+          "valor": "(?m)^description:\\s*[\"']?(?:Use|Usar|Quando)",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "passo-com-criterio",
+          "tipo": "regex",
+          "valor": "(?i)pronto quando|done when",
+          "alvo": "skills/*/SKILL.md"
+        },
+        {
+          "id": "linguagem-cliente",
+          "tipo": "rubrica",
+          "valor": "A skill diz para escrever cada linha para o cliente final (com exemplo de antes/depois ou regra equivalente), e não só 'reescreva'?"
+        }
+      ]
+    }
+  ]
+}

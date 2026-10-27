@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -v
+      - name: A skill passa na própria auditoria
+        run: python skills/skill-author/scripts/auditar_skill.py skills/
+      - name: Os casos de teste da skill são JSON válido
+        run: python -c "import json; json.load(open('evals/casos.json', encoding='utf-8')); json.load(open('evals/gatilhos.json', encoding='utf-8'))"
+      - run: pip install -r tools/requirements.txt
+      - name: Arte do README gera sem erro
+        run: python tools/build_banner.py
