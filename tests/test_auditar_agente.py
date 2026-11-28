@@ -106,6 +106,16 @@ class TestAuditorAgente(unittest.TestCase):
         self.assertEqual(codigo, 0)
         self.assertIn("sem `padrao`", saida)
 
+    def test_padrao_e_limite_no_corpo_valem_no_formato_do_framework(self):
+        ficha = (BOA.replace("padrao: sequencial\n", "").replace("max_iteracoes: 4\n", "")
+                 .replace("## Papel\n", "## Papel\n\nPadrão: `sequencial`. No máximo 4 iterações.\n"))
+        codigo, saida = rodar({"resumo-pedido/agente.md": ficha, "resumo-pedido/evals/casos.json": "{}"})
+        self.assertEqual(codigo, 0, saida)
+        self.assertNotIn("AVISO", saida)
+        codigo, saida = rodar({"resumo-pedido/agente.md": ficha.replace("`sequencial`", "`enxame`")})
+        self.assertEqual(codigo, 1)
+        self.assertIn("'enxame' desconhecido", saida)
+
     def test_status_de_falha_ausentes_viram_aviso(self):
         ficha = BOA.replace("ok | parcial | entrada_invalida | fora_de_escopo | falhou | escalar", "ok")
         _, saida = rodar({"resumo-pedido/agente.md": ficha})
