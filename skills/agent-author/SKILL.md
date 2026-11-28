@@ -44,10 +44,11 @@ skill onde divergir.
 
 ## Procedimento
 
-0. **Dimensionar.** *Simples* (só leitura; sequencial ou chamado como ferramenta): ficha e 4 casos.
-   *Moderado* (ferramenta de ação, handoff ou chat em grupo): + casos de falha de ferramenta e de
-   repasse, 6 casos. *Crítico* (escreve em sistema externo; dinheiro, dado pessoal ou ação
-   irreversível): + portão humano por ferramenta e caso de injeção, 8 casos.
+0. **Dimensionar.** O piso de casos é o do passo 7 (um por `status` do contrato); o tamanho diz o
+   que entra além dele. *Simples* (só leitura; sequencial ou chamado como ferramenta): ficha e o
+   piso. *Moderado* (ferramenta de ação, handoff ou chat em grupo): + casos de repasse e de ação
+   negada. *Crítico* (escreve em sistema externo; dinheiro, dado pessoal ou ação irreversível): +
+   portão humano por ferramenta e um caso por portão.
    *Pronto quando:* o tamanho está dito em uma linha.
 1. **Levantar o fluxo.** O ambiente é fonte: antes de perguntar, leia o que o repositório responde
    (orquestrador, definições dos agentes vizinhos, framework nas dependências e nos imports, formato
@@ -64,8 +65,10 @@ skill onde divergir.
    ferramenta nele. Agente novo se justifica por especialização que muda o resultado, limite de
    segurança ou de dados próprio, ferramentas que se confundem com as de outro agente, lógica
    condicional que o prompt do vizinho não comporta, ou modelo diferente.
-   Não sendo agente: entregue o degrau certo (a função com teste, a mudança no vizinho) com o
-   motivo; os passos seguintes não se aplicam e não há linha de base a rodar.
+   Não sendo agente: entregue o degrau certo (a função com teste, a mudança no vizinho) e um
+   relatório de poucas linhas com a decisão, o motivo, onde o degrau entra no fluxo e o que ele
+   devolve quando a entrada é inválida. Os passos seguintes não se aplicam e não há linha de base
+   a rodar.
    *Pronto quando:* a decisão e o motivo estão ditos em uma linha.
 3. **Analisar a tarefa do agente.** Em rascunho, com o molde de `references/modelos.md`: objetivo
    verificável · componentes (entradas, saídas, ferramentas, dados, pessoas) · relações (o que
@@ -139,8 +142,9 @@ skill onde divergir.
 12. **Traduzir para o projeto.** A ficha é a fonte; o arquivo do framework deriva dela. Projeto com
     framework: gere no formato que o repositório já usa, partindo do mapa de
     `references/adaptadores.md`, e confira cada nome de campo e parâmetro no código ou na
-    documentação da versão instalada, porque eles mudam entre versões. Sem framework: entregue a
-    ficha, que já é prompt de sistema e contrato.
+    documentação da versão instalada, porque eles mudam entre versões. Campo da ficha que o
+    formato não tem (`padrao`, `max_iteracoes`) vai para o corpo, em texto, em vez de virar chave
+    desconhecida. Sem framework: entregue a ficha, que já é prompt de sistema e contrato.
     *Pronto quando:* o arquivo traduzido carrega contrato, ferramentas e limites da ficha, e cada
     nome de campo foi conferido numa fonte.
 13. **Olhos frescos.** Um subagente recebe só a ficha e uma entrada inédita, como se fosse o agente:
@@ -174,7 +178,9 @@ skill onde divergir.
 
    *Pronto quando:* cada queixa aponta para o trecho que vai mudar.
 4. Siga dos passos 7 a 14, com a cópia como linha de base e no formato em que o agente já está.
-   Corrija a frase errada no lugar; nada de "ATUALIZAÇÃO:" empilhado.
+   Corrija a frase errada no lugar; nada de "ATUALIZAÇÃO:" empilhado. Mudança de papel que a
+   queixa não pediu (tirar ou dar responsabilidade, trocar o agente por chamada direta pelo passo
+   2) vai como recomendação no relatório, não na entrega.
    *Pronto quando:* cada queixa tem caso que agora passa e nenhum caso antigo piorou.
 
 ## Armadilhas
