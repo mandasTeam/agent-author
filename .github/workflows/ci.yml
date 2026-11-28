@@ -16,7 +16,7 @@ jobs:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -v
       - name: A skill passa na própria auditoria
-        run: python skills/skill-author/scripts/auditar_skill.py skills/
+        run: python tools/auditar_skill.py skills/
       - name: Os casos de teste da skill são JSON válido
         run: python -c "import json; json.load(open('evals/casos.json', encoding='utf-8')); json.load(open('evals/gatilhos.json', encoding='utf-8'))"
       - run: pip install -r tools/requirements.txt

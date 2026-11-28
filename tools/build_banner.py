@@ -1,6 +1,6 @@
 """Gera a arte do README deste repositório: uma folha única na direção de arte do mandasTeam.
 
-    python tools/build_banner.py                 # escreve assets/skill-author.svg
+    python tools/build_banner.py                 # escreve assets/agent-author.svg
     python tools/build_banner.py --readme        # e reescreve o alt do <img> no README.md
 
 A direção de arte é a do BRAND.md em mandasTeam/team-docs (fonte única dos tokens). As peças
@@ -41,7 +41,7 @@ from svgkit import REDUCED_MOTION, Font, MissingGlyph, Theme, num, svg  # noqa: 
 
 FONTS = ROOT / "tools" / "fonts"
 ART = ROOT / "tools" / "art" / "vulcan.png"
-OUT = ROOT / "assets" / "skill-author.svg"
+OUT = ROOT / "assets" / "agent-author.svg"
 HEAD = (0.582, 0.107)     # centro da cabeça, relativo ao recorte
 HAMMER = (0.055, 0.415)   # cabeça do martelo, relativo ao recorte
 
@@ -52,64 +52,67 @@ T = Theme(card="#FBF8F1", line="#E3D6B8", text="#1A1712", soft="#4B4438", muted=
 X = T.extra
 
 CONFIG = {
-    "name": ("skill", "author"),
+    "name": ("agent", "author"),
     "repo": "mandasTeam/skill-author",
-    "tagline": "Da tarefa à skill, com prova de que ajuda.",
+    "tagline": "Do fluxo ao especialista, com prova.",
     "about": [
         ("Skill no formato ", "r"), ("SKILL.md", "a"),
-        (" que ensina o agente a criar e revisar skills. Ele analisa a tarefa, escreve os casos de "
-         "teste antes do texto, mede o agente sem a skill e só escreve o que corrige o que deu errado.", "r"),
+        (" que guia o agente a criar e revisar um agente especialista para um fluxo de orquestração. "
+         "Ele fecha o lugar no fluxo e o contrato antes das instruções, mede a versão genérica e só "
+         "escreve o que corrige o que deu errado.", "r"),
     ],
-    "promises": ["gatilho nos primeiros 57 caracteres",
-                 "um critério de pronto em cada passo",
+    "promises": ["contrato com status em toda resposta",
+                 "ferramenta com risco, parada com destino",
                  "melhora medida contra a linha de base"],
-    "terminal": ("~/skill-author", "$ ls skills/skill-author", "SKILL.md  references/  scripts/"),
+    "terminal": ("~/skill-author", "$ ls skills/agent-author", "SKILL.md  references/  scripts/"),
     "plinth": "HEFESTO",
     "steps": [
-        ("I", "Intenção", "O que a skill habilita, quando dispara e quando não, o que sai, como provar."),
-        ("II", "Estrutura", "Objetivo, componentes, relações e subperguntas da tarefa. Cada subpergunta vira passo."),
-        ("III", "Fronteira", "Estender, criar ou não criar. O papel vizinho vira uma linha Fora desta skill."),
-        ("IV", "Casos", "Tarefas reais com checagens, e consultas de gatilho com quase-acertos."),
-        ("V", "Linha de base", "O agente roda os casos sem a skill. As falhas viram a pauta."),
-        ("VI", "Escrita", "Description com gatilho, passos com critério de pronto, detalhe em references."),
-        ("VII", "Auditoria", "Um script acusa frontmatter, link quebrado, passo sem critério e frase vazia."),
-        ("VIII", "Avaliação", "Com e sem a skill, no mesmo modelo. Um executor novo procura o passo ambíguo."),
+        ("I", "Fluxo", "Padrão, quem chama, quem recebe a saída e os vizinhos. O repositório responde antes do usuário."),
+        ("II", "É agente?", "Função, chamada direta, vizinho estendido ou agente novo: o degrau mais baixo que resolve."),
+        ("III", "Contrato", "Entrada, saída e status no formato de quem consome, antes de qualquer instrução."),
+        ("IV", "Ferramentas", "Só o que o papel usa, com tipo e risco, e portão humano na ação de risco alto."),
+        ("V", "Parada", "Critério de pronto, limite de iterações, fora de escopo com destino e escalonamento."),
+        ("VI", "Linha de base", "Casos com dublês de ferramenta. A versão genérica roda e as falhas viram a pauta."),
+        ("VII", "Ficha", "Papel com domínio e procedimento da rotina real. Um script audita contrato e risco."),
+        ("VIII", "Prova", "Com e sem a ficha, no mesmo modelo. Depois a tradução para o framework do projeto."),
     ],
     "modes_title": "Dois modos",
     "modes": [
-        ("Nova", "Do zero ou de uma conversa que deu certo. A conversa vira passos, e as correções do usuário viram regras."),
-        ("Revisão", "Não dispara, dispara errado, pula passo, inchou. O sintoma diz onde mexer; a versão atual é a linha de base."),
+        ("Nova", "Do zero, de um passo manual do fluxo ou de um agente genérico. O lugar no fluxo vira contrato."),
+        ("Revisão", "Quebra o parser, esconde erro, entra em loop, invade o vizinho. O sintoma diz onde mexer; a versão atual é a linha de base."),
     ],
-    "modes_note": "README e arte do repo ficam com a readme-designer; escopo de produto, com a product-owner.",
+    "modes_note": "Criar skill, o código do orquestrador e o deploy do agente ficam fora desta skill.",
     "deliver": [
-        ("skills/<nome>/SKILL.md", "description com gatilho, quando usar e quando não, procedimento com "
-                                   "critério de pronto, armadilhas e verificação"),
-        ("skills/<nome>/references/", "o detalhe que só um passo usa, com ponteiro dizendo quando ler"),
-        ("skills/<nome>/scripts/", "a ação que o agente refaria em todo uso, com teste"),
-        ("evals/", "casos com checagens e consultas de gatilho, deve e não deve disparar"),
-        ("relatório", "com e sem a skill por caso, gatilhos, auditoria e as decisões do agente"),
+        ("agentes/<nome>/agente.md", "a ficha: papel, posição no fluxo, contrato de entrada e saída, "
+                                     "ferramentas com risco, procedimento e parada"),
+        ("agentes/<nome>/evals/", "casos com dublês de ferramenta e, se houver roteador, consultas de roteamento"),
+        ("formato do projeto", "o mesmo agente no formato do framework, cada campo conferido na versão instalada"),
+        ("quando não é agente", "a função com teste ou a mudança no vizinho, com o motivo"),
+        ("relatório", "com e sem a ficha por caso, auditoria e as decisões tomadas"),
     ],
     "clone": "$ git clone https://github.com/mandasTeam/skill-author.git",
     "agents": [
         ("Hermes Agent", "adicione <clone>/skills em skills.external_dirs no config.yaml"),
-        ("Claude Code", "$ cp -r skill-author/skills/skill-author ~/.claude/skills/"),
-        ("Só no projeto", "$ cp -r skill-author/skills/skill-author <projeto>/.claude/skills/"),
-        ("Outros agentes", "copie skills/skill-author/ para a pasta de skills do agente"),
+        ("Claude Code", "$ cp -r skill-author/skills/agent-author ~/.claude/skills/"),
+        ("Só no projeto", "$ cp -r skill-author/skills/agent-author <projeto>/.claude/skills/"),
+        ("Outros agentes", "copie skills/agent-author/ para a pasta de skills do agente"),
     ],
-    "usage": "o agente carrega a skill sozinho; no Claude Code, /skill-author chama direto",
+    "usage": "o agente carrega a skill sozinho; no Claude Code, /agent-author chama direto",
     "audit_label": "auditoria e placar pedem só Python 3.10+, sem dependência",
-    "audit": "$ python skills/skill-author/scripts/auditar_skill.py <pasta-da-skill>",
+    "audit": "$ python skills/agent-author/scripts/auditar_agente.py <ficha-ou-pasta>",
     "tree": [
-        ("skills/skill-author/", ""),
+        ("skills/agent-author/", ""),
         ("├── SKILL.md", "procedimento, modo revisão, armadilhas"),
         ("├── references/", "carregadas só no passo que pede"),
+        ("│   ├── padroes.md", "o que cada padrão de orquestração exige"),
+        ("│   ├── modelos.md", "esqueletos da ficha e dos casos"),
+        ("│   ├── avaliacao.md", "casos, dublês, linha de base e roteamento"),
         ("│   ├── escrita.md", "como escrever instrução para agente"),
-        ("│   ├── avaliacao.md", "casos, linha de base e gatilhos"),
-        ("│   └── modelos.md", "esqueletos de SKILL.md e dos evals"),
-        ("└── scripts/", "auditar_skill.py e pontuar_evals.py"),
+        ("│   └── adaptadores.md", "da ficha para o formato do framework"),
+        ("└── scripts/", "auditar_agente.py e pontuar_evals.py"),
         ("evals/", "os casos desta própria skill"),
         ("tests/", "unittest sem rede"),
-        ("tools/build_banner.py", "gera esta folha"),
+        ("tools/", "auditar_skill.py e build_banner.py, de quem mantém"),
     ],
     "dev": "$ python -m unittest discover -s tests && python tools/build_banner.py",
     "footer": ("MIT · fontes OFL em tools/fonts", "direção de arte: mandasTeam/team-docs"),
@@ -461,9 +464,9 @@ def folio(c: dict, f: dict[str, Font]) -> str:
     title = " ".join([
         f'{"-".join(c["name"])}, do mandasTeam. {c["tagline"]} {about}',
         "Como funciona: " + ", ".join(nm for _, nm, _ in c["steps"]).lower() + ".",
-        "Dois modos: nova, do zero ou de uma conversa, e revisão de skill existente. " + c["modes_note"],
-        "O que sai: o SKILL.md, references e scripts só quando preciso, os casos em evals e um relatório com e sem a skill.",
-        "Instalação: clone o repo e copie skills/skill-author para as skills do agente"
+        "Dois modos: nova, do zero ou de um passo do fluxo, e revisão de agente existente. " + c["modes_note"],
+        "O que sai: a ficha do agente com contrato, ferramentas e parada, os casos em evals, o arquivo no formato do framework e um relatório com e sem a ficha.",
+        "Instalação: clone o repo e copie skills/agent-author para as skills do agente"
         " (Hermes Agent, Claude Code ou outro que leia SKILL.md). Licença MIT.",
     ])
     assert not re.search(r"https?:|[<>]", title), "alt com URL ou < > quebra no GitHub"
@@ -484,7 +487,7 @@ def main() -> None:
         alt = content.split('<title id="t">', 1)[1].split("</title>", 1)[0].replace('"', "&quot;")
         readme = ROOT / "README.md"
         txt = readme.read_text(encoding="utf-8").replace("\r\n", "\n")
-        new = re.sub(r'(<img src="assets/skill-author\.svg"[^>]*?alt=")[^"]*(")',
+        new = re.sub(r'(<img src="assets/agent-author\.svg"[^>]*?alt=")[^"]*(")',
                      lambda m: m.group(1) + alt + m.group(2), txt)
         readme.write_text(new, encoding="utf-8", newline="\n")
         print("README.md: alt", "atualizado" if new != txt else "sem mudança")

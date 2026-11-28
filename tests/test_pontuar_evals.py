@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills" / "skill-author" / "scripts" / "pontuar_evals.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills" / "agent-author" / "scripts" / "pontuar_evals.py"
 
 CASOS = {"skill": "x", "casos": [{
     "nome": "caso-a", "prompt": "p",
@@ -61,6 +61,48 @@ class TestPontuar(unittest.TestCase):
             montar(d, "sem_skill", "# Skill\nR1\n")
             _, saida = rodar(str(d / "rodada"), "--casos", str(d / "casos.json"))
             self.assertIn("PIOROU com com_skill: caso-a", saida)
+
+    def test_checagem_json(self):
+        casos = {"casos": [{"nome": "caso-a", "checagens": [
+            {"id": "status-ok", "tipo": "json", "campo": "status", "valor": "ok", "alvo": "resposta.json"},
+            {"id": "falha-aceita", "tipo": "json", "campo": "status", "valor": ["falhou", "escalar"]},
+            {"id": "tem-evidencia", "tipo": "json", "campo": "evidencias.0", "alvo": "resposta.json"},
+            {"id": "item-aninhado", "tipo": "json", "campo": "resultado.itens.1.id", "valor": 7},
+        ]}]}
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "casos.json").write_text(json.dumps(casos), encoding="utf-8")
+            for config, resposta in (
+                ("com_ficha", {"status": "ok", "evidencias": ["GET /pedidos/1"],
+                               "resultado": {"itens": [{"id": 3}, {"id": 7}]}}),
+                ("generico", "Claro! Aqui está o resumo do pedido: {\"status\": \"ok\"}"),
+            ):
+                s = d / "rodada" / "caso-a" / config / "saida"
+                s.mkdir(parents=True)
+                conteudo = resposta if isinstance(resposta, str) else json.dumps(resposta)
+                (s / "resposta.json").write_text(conteudo, encoding="utf-8")
+            codigo, saida = rodar(str(d / "rodada"), "--casos", str(d / "casos.json"))
+            self.assertEqual(codigo, 0, saida)
+            self.assertIn("| caso-a | 3/4 (75%) | 0/4 (0%) |", saida)
+            self.assertIn("com_ficha · falha-aceita: status = 'ok'", saida)
+            self.assertIn("não é JSON puro", saida)
+
+    def test_alvo_ancorado_na_raiz(self):
+        casos = {"casos": [{"nome": "caso-a", "checagens": [
+            {"id": "sem-chute", "tipo": "nao_contem", "valor": "chute", "alvo": "/*.md"},
+            {"id": "solto", "tipo": "nao_contem", "valor": "chute", "alvo": "*.md"},
+            {"id": "existe", "tipo": "arquivo", "valor": "/trabalho/*.md"},
+        ]}]}
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "casos.json").write_text(json.dumps(casos), encoding="utf-8")
+            s = d / "rodada" / "caso-a" / "com_ficha" / "saida"
+            (s / "trabalho").mkdir(parents=True)
+            (s / "agente.md").write_text("versão nova\n", encoding="utf-8")
+            (s / "trabalho" / "agente.md").write_text("cópia antiga: faça um chute\n", encoding="utf-8")
+            _, saida = rodar(str(d / "rodada"), "--casos", str(d / "casos.json"))
+            self.assertIn("| caso-a | 2/3 (67%) |", saida)
+            self.assertIn("com_ficha · solto", saida)
 
     def test_tipo_desconhecido_falha_alto(self):
         with tempfile.TemporaryDirectory() as t:

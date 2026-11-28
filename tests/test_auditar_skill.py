@@ -1,4 +1,4 @@
-"""Testes do auditor com skills sintéticas (stdlib: python -m unittest)."""
+"""Testes do auditor de SKILL.md (ferramenta de quem mantém o repo) com skills sintéticas."""
 
 import json
 import subprocess
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-SCRIPT = RAIZ / "skills" / "skill-author" / "scripts" / "auditar_skill.py"
+SCRIPT = RAIZ / "tools" / "auditar_skill.py"
 
 BOA = """\
 ---
@@ -144,7 +144,7 @@ class TestAuditor(unittest.TestCase):
             self.assertTrue(all(i["nivel"] != "ERRO" for i in itens))
 
     def test_a_propria_skill_passa(self):
-        r = subprocess.run([sys.executable, str(SCRIPT), str(RAIZ / "skills" / "skill-author")],
+        r = subprocess.run([sys.executable, str(SCRIPT), str(RAIZ / "skills" / "agent-author")],
                            capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertNotIn("AVISO", r.stdout)

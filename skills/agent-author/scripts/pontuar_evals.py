@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pontua as rodadas de avaliação de uma skill: com a skill contra a linha de base.
+"""Pontua as rodadas de avaliação: a versão nova (ficha do agente ou skill) contra a linha de base.
 
 Só biblioteca padrão. Lê evals/casos.json, aplica as checagens determinísticas na pasta
 `saida/` de cada configuração e lê as rubricas de `avaliacao.json` (gravado pelo avaliador).
@@ -23,11 +23,18 @@ from pathlib import Path
 
 EXT_TEXTO = {".md", ".txt", ".json", ".yaml", ".yml", ".py", ".js", ".ts", ".html", ".csv",
              ".toml", ".ini", ".sh", ".ps1", ".sql", ".xml", ".css", ".prw", ".tlpp"}
-ORDEM = ("com_skill", "versao_nova", "sem_skill", "versao_atual")
+ORDEM = ("com_skill", "com_ficha", "versao_nova", "sem_skill", "generico", "versao_atual")
 
 
 def arquivos(saida: Path, alvo: str | None) -> list[Path]:
+    """Arquivos de saida/ que casam com `alvo` pelo caminho ou pelo nome, em qualquer subpasta.
+    `alvo` com `/` no início fica preso à profundidade escrita: `/*.md` só pega a raiz de saida/,
+    para a cópia de trabalho guardada numa subpasta não contar como a entrega."""
     todos = [p for p in sorted(saida.rglob("*")) if p.is_file()]
+    if alvo and alvo.startswith("/"):
+        pat = alvo[1:]
+        return [p for p in todos if fnmatch.fnmatch(rel := p.relative_to(saida).as_posix(), pat)
+                and rel.count("/") == pat.count("/")]
     if alvo:
         return [p for p in todos if fnmatch.fnmatch(p.relative_to(saida).as_posix(), alvo)
                 or fnmatch.fnmatch(p.name, alvo)]
@@ -36,6 +43,38 @@ def arquivos(saida: Path, alvo: str | None) -> list[Path]:
 
 def ler(ps: list[Path]) -> str:
     return "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in ps)
+
+
+def seguir(dado: object, campo: str) -> tuple[bool, object]:
+    """Segue `a.b.0.c` dentro do JSON. Devolve (achou, valor)."""
+    for parte in [p for p in campo.split(".") if p]:
+        if isinstance(dado, dict) and parte in dado:
+            dado = dado[parte]
+        elif isinstance(dado, list) and parte.isdigit() and int(parte) < len(dado):
+            dado = dado[int(parte)]
+        else:
+            return False, None
+    return True, dado
+
+
+def checar_json(c: dict, saida: Path) -> tuple[bool, str]:
+    """A resposta inteira precisa ser JSON, como o orquestrador vai ler. Sem `valor`: o campo existe
+    e não está vazio. Com `valor`: igual a ele; se for lista, igual a um dos itens."""
+    ps = arquivos(saida, c.get("alvo") or "*.json")
+    if not ps:
+        return False, f"nenhum arquivo em saida/ casa com {c.get('alvo') or '*.json'}"
+    try:
+        dado = json.loads(ps[0].read_text(encoding="utf-8", errors="replace"))
+    except json.JSONDecodeError as e:
+        return False, f"{ps[0].name} não é JSON puro ({e.msg}, linha {e.lineno})"
+    campo = str(c.get("campo", ""))
+    achou, v = seguir(dado, campo)
+    if not achou:
+        return False, f"campo {campo!r} ausente"
+    if "valor" not in c:
+        return v not in (None, "", [], {}), repr(v)[:60]
+    esperado = c["valor"]
+    return (v in esperado if isinstance(esperado, list) else v == esperado), f"{campo} = {v!r}"[:80]
 
 
 def checar(c: dict, run: Path, rubricas: dict) -> tuple[bool | None, str]:
@@ -52,6 +91,8 @@ def checar(c: dict, run: Path, rubricas: dict) -> tuple[bool | None, str]:
     if tipo == "arquivo":
         achados = arquivos(saida, str(valor))
         return bool(achados), achados[0].relative_to(saida).as_posix() if achados else "nenhum arquivo casa"
+    if tipo == "json":
+        return checar_json(c, saida)
     ps = arquivos(saida, alvo)
     if not ps:
         return False, f"nenhum arquivo em saida/ casa com {alvo or 'texto'}"
@@ -156,7 +197,7 @@ def pontuar_gatilhos(itens: list[dict]) -> tuple[dict, str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Pontua rodadas de avaliação de skill.")
+    ap = argparse.ArgumentParser(description="Pontua rodadas de avaliação contra a linha de base.")
     ap.add_argument("rodada", nargs="?", type=Path, help="pasta da rodada (<rodada>/<caso>/<config>/saida)")
     ap.add_argument("--casos", type=Path, help="evals/casos.json")
     ap.add_argument("--gatilhos", type=Path, help="lista com consulta, deve_disparar e disparou")
