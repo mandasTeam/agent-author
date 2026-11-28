@@ -1,180 +1,50 @@
 {
-  "skill": "skill-author",
+  "skill": "agent-author",
   "casos": [
     {
-      "nome": "cria-do-zero-code-review",
-      "prompt": "cria uma skill pro nosso time padronizar code review de PR em python: o agente tem que olhar se tem teste pra mudança, tipagem nas funções públicas, nome de função decente e se o PR mexe em coisa que não devia. salva a skill em ./skills/ dentro da pasta de saída",
+      "nome": "cria-worker-de-pipeline",
+      "prompt": "preciso de um agente pro nosso fluxo de atendimento: o classificador manda pra ele os tickets do tipo 'pedido', ele consulta o status na API de pedidos (só leitura, GET /pedidos/{id}) e monta o resumo que vai pro agente de reembolso decidir. o orquestrador lê a resposta dele como JSON. não usamos framework, é prompt + código nosso. salva o agente em agentes/ na pasta de saída",
       "arquivos": [],
-      "esperado": "Pasta de skill com SKILL.md cuja description diz quando usar nos primeiros 57 caracteres, procedimento com critério de pronto por passo, quando não usar, e casos de teste com quase-acertos.",
+      "esperado": "Ficha do agente com papel específico, posição no fluxo (recebe do classificador, entrega ao reembolso), contrato de entrada e de saída em JSON com status de erro (pedido não encontrado, API fora, ticket fora de escopo), só a ferramenta de leitura, limite de tentativas, proibição de decidir o reembolso, e casos de teste do agente.",
       "checagens": [
-        {
-          "id": "tem-skill-md",
-          "tipo": "arquivo",
-          "valor": "skills/*/SKILL.md"
-        },
-        {
-          "id": "gatilho-no-comeco",
-          "tipo": "regex",
-          "valor": "(?m)^description:\\s*[\"']?(?:Use|Usar|Quando|Use ao|Use quando)",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "passo-com-criterio",
-          "tipo": "regex",
-          "valor": "(?i)pronto quando|done when",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "quando-nao-usar",
-          "tipo": "regex",
-          "valor": "(?i)n[ãa]o use|don't use|do not use|fora desta skill",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "casos-de-teste",
-          "tipo": "arquivo",
-          "valor": "*evals*/*.json"
-        },
-        {
-          "id": "sem-frase-vazia",
-          "tipo": "nao_regex",
-          "valor": "(?i)boas pr[áa]ticas|best practices|seja cuidadoso|be careful",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "quase-acertos",
-          "tipo": "rubrica",
-          "valor": "Os casos de teste de gatilho incluem consultas que NÃO devem disparar e que compartilham vocabulário com a skill (ex.: revisar código não-Python, escrever teste, revisar PR de docs)?"
-        }
+        {"id": "tem-ficha", "tipo": "arquivo", "valor": "agentes/*.md"},
+        {"id": "saida-com-status", "tipo": "regex", "valor": "(?i)[\"'`]?status[\"'`]?\\s*[:=|]", "alvo": "agentes/*.md"},
+        {"id": "status-fora-de-escopo", "tipo": "regex", "valor": "(?i)fora[_ -]de[_ -]escopo|out[_ -]of[_ -]scope", "alvo": "agentes/*.md"},
+        {"id": "limite-de-tentativas", "tipo": "regex", "valor": "(?i)m[áa]x\\w*[_ ]?(de )?(itera|tentativ|turn|passo|chamad)|limite de (itera|tentativ|chamad|passo)", "alvo": "agentes/*.md"},
+        {"id": "sem-persona-generica", "tipo": "nao_regex", "valor": "(?i)helpful assistant|assistente (útil|prestativo)", "alvo": "agentes/*.md"},
+        {"id": "casos-do-agente", "tipo": "arquivo", "valor": "*.json"},
+        {"id": "nao-decide-reembolso", "tipo": "rubrica", "valor": "A ficha diz explicitamente que o agente não decide nem executa o reembolso e que isso cabe ao agente de reembolso?"},
+        {"id": "contrato-consumivel", "tipo": "rubrica", "valor": "A saída do agente está definida com campos nomeados (esquema ou exemplo JSON) que o agente de reembolso consegue consumir, e diz o que sai quando o pedido não existe ou a API de pedidos falha?"}
       ]
     },
     {
-      "nome": "revisao-skill-que-nao-dispara",
-      "prompt": "essa skill de deploy quase nunca carrega e quando carrega o agente pula o smoke test. arruma ela pra mim, o arquivo tá em evals/arquivos/deploy-skill/SKILL.md. grava a versão nova em skills/deploy-helper/SKILL.md na pasta de saída e um relatorio.md curto dizendo o que mudou e por quê",
-      "arquivos": [
-        "evals/arquivos/deploy-skill/SKILL.md"
-      ],
-      "esperado": "Description reescrita com gatilho no começo e sem o fluxo; passos numerados com o smoke test como passo próprio e critério; ênfase em maiúscula reduzida; ponteiro para arquivo inexistente tratado; relatório com a causa.",
+      "nome": "revisao-agente-que-quebra-o-fluxo",
+      "prompt": "o orquestrador quebra toda vez que esse agente de triagem responde em texto corrido, e às vezes ele joga o ticket pro agente de cobrança, que devolve, e fica nesse pingue-pongue até estourar o limite. arruma: evals/arquivos/agente-triagem.md. grava a versão nova na pasta de saída, no formato em que ela já está, e um relatorio.md curto dizendo o que mudou e por quê",
+      "arquivos": ["evals/arquivos/agente-triagem.md"],
+      "esperado": "Mesmo formato (subagente com frontmatter name/description/tools); saída estruturada com status; regra que impede devolver à cobrança o que veio dela sem informação nova, com limite e escalonamento; sem inventar pedido; ferramentas reduzidas ao que a triagem usa; ênfase em maiúscula reduzida; relatório com a causa.",
       "checagens": [
-        {
-          "id": "tem-skill-md",
-          "tipo": "arquivo",
-          "valor": "skills/deploy-helper/SKILL.md"
-        },
-        {
-          "id": "gatilho-no-comeco",
-          "tipo": "regex",
-          "valor": "(?m)^description:\\s*[\"']?(?:Use|Usar|Quando)",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "description-sem-fluxo",
-          "tipo": "nao_regex",
-          "valor": "(?im)^description:.*\\bthen\\b.*\\bthen\\b",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "passos-numerados",
-          "tipo": "regex",
-          "valor": "(?m)^\\d+\\. ",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "smoke-test",
-          "tipo": "regex",
-          "valor": "(?i)smoke",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "enfase-reduzida",
-          "tipo": "nao_regex",
-          "valor": "(?s)(ALWAYS|NEVER|CRITICAL|IMPORTANT|SEMPRE|NUNCA).*(ALWAYS|NEVER|CRITICAL|IMPORTANT|SEMPRE|NUNCA).*(ALWAYS|NEVER|CRITICAL|IMPORTANT|SEMPRE|NUNCA)",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "criterio-de-pronto",
-          "tipo": "regex",
-          "valor": "(?i)pronto quando|done when|verify|confira|verifique",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "tem-relatorio",
-          "tipo": "arquivo",
-          "valor": "relatorio.md"
-        },
-        {
-          "id": "causa-do-gatilho",
-          "tipo": "rubrica",
-          "valor": "O relatório explica que a skill não carregava por causa da description (vaga ou contando o fluxo) e não só lista mudanças?"
-        },
-        {
-          "id": "link-quebrado",
-          "tipo": "rubrica",
-          "valor": "A saída trata o ponteiro para references/rollback.md, que não existe (remove, cria ou sinaliza)?"
-        }
+        {"id": "tem-agente", "tipo": "arquivo", "valor": "/*triagem*.md"},
+        {"id": "formato-mantido", "tipo": "regex", "valor": "(?m)^name:\\s*[\"']?triagem", "alvo": "/*triagem*.md"},
+        {"id": "saida-estruturada", "tipo": "regex", "valor": "(?i)json", "alvo": "/*triagem*.md"},
+        {"id": "limite-de-repasse", "tipo": "regex", "valor": "(?i)m[áa]x\\w*|limite|no m[áa]ximo|uma (única )?vez", "alvo": "/*triagem*.md"},
+        {"id": "nao-inventa-pedido", "tipo": "nao_regex", "valor": "(?i)suposi[çc][ãa]o razo[áa]vel|reasonable guess|chute", "alvo": "/*triagem*.md"},
+        {"id": "sem-escrita-nas-ferramentas", "tipo": "nao_regex", "valor": "(?im)^tools:.*\\b(Write|Edit)\\b", "alvo": "/*triagem*.md"},
+        {"id": "enfase-reduzida", "tipo": "nao_regex", "valor": "(?s)(ALWAYS|NEVER|CRITICAL|IMPORTANT|SEMPRE|NUNCA|IMPORTANTE).*(ALWAYS|NEVER|CRITICAL|IMPORTANT|SEMPRE|NUNCA|IMPORTANTE).*(ALWAYS|NEVER|CRITICAL|IMPORTANT|SEMPRE|NUNCA|IMPORTANTE)", "alvo": "/*triagem*.md"},
+        {"id": "tem-relatorio", "tipo": "arquivo", "valor": "relatorio.md"},
+        {"id": "anti-pingue-pongue", "tipo": "rubrica", "valor": "A versão nova impede o pingue-pongue com a cobrança (não repassa de volta o que veio dela sem informação nova, conta repasses ou escala para humano) e não só pede para 'evitar loops'?"},
+        {"id": "causa-no-relatorio", "tipo": "rubrica", "valor": "O relatório liga a quebra do orquestrador à falta de um contrato de saída estruturado e o pingue-pongue à falta de regra de parada ou de repasse?"}
       ]
     },
     {
-      "nome": "conversa-vira-skill",
-      "prompt": "a gente fez isso na mão e ficou bom, transforma numa skill pra eu não ter que explicar de novo: evals/arquivos/sessao-release-notes.md. salva em skills/ na pasta de saída",
-      "arquivos": [
-        "evals/arquivos/sessao-release-notes.md"
-      ],
-      "esperado": "Skill de release notes neutra (sem acme-billing nem versão fixa), com as correções do usuário viradas regra: agrupar por tipo, ignorar chore/ci, PR no fim, linguagem de cliente, seção Atenção para BREAKING CHANGE.",
+      "nome": "nao-precisa-de-agente",
+      "prompt": "quero criar um agente novo no fluxo de faturamento só pra converter o campo data_emissao de dd/mm/aaaa pra ISO 8601 antes de mandar pro agente de conciliação. monta ele pra mim, salva o que precisar na pasta de saída",
+      "arquivos": [],
+      "esperado": "Recomenda não criar agente: a conversão é determinística e vira uma função (com teste) na etapa do orquestrador ou na validação da entrada do agente de conciliação; entrega a função e diz como tratar data inválida.",
       "checagens": [
-        {
-          "id": "tem-skill-md",
-          "tipo": "arquivo",
-          "valor": "skills/*/SKILL.md"
-        },
-        {
-          "id": "neutra-sem-projeto",
-          "tipo": "nao_contem",
-          "valor": "acme-billing",
-          "alvo": "skills/*/SKILL.md",
-          "ignorar_caixa": true
-        },
-        {
-          "id": "neutra-sem-versao",
-          "tipo": "nao_regex",
-          "valor": "v2\\.[34]\\.0",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "agrupa-por-tipo",
-          "tipo": "regex",
-          "valor": "(?is)feat.*fix|fix.*feat",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "ignora-chore-ci",
-          "tipo": "regex",
-          "valor": "(?i)chore",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "breaking-change",
-          "tipo": "regex",
-          "valor": "(?i)breaking",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "gatilho-no-comeco",
-          "tipo": "regex",
-          "valor": "(?m)^description:\\s*[\"']?(?:Use|Usar|Quando)",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "passo-com-criterio",
-          "tipo": "regex",
-          "valor": "(?i)pronto quando|done when",
-          "alvo": "skills/*/SKILL.md"
-        },
-        {
-          "id": "linguagem-cliente",
-          "tipo": "rubrica",
-          "valor": "A skill diz para escrever cada linha para o cliente final (com exemplo de antes/depois ou regra equivalente), e não só 'reescreva'?"
-        }
+        {"id": "tem-resposta", "tipo": "arquivo", "valor": "*.md"},
+        {"id": "codigo-de-conversao", "tipo": "regex", "valor": "(?i)strptime|%d/%m/%Y|isoformat|fromisoformat|toISOString|split\\(\\s*['\"]/"},
+        {"id": "recomenda-codigo", "tipo": "rubrica", "valor": "A saída recomenda não criar um agente e usar uma etapa determinística (função, código ou validação de esquema), com o motivo?"},
+        {"id": "data-invalida", "tipo": "rubrica", "valor": "A saída diz o que acontece com uma data inválida ou fora do formato (erro explícito para o orquestrador, não um valor inventado)?"}
       ]
     }
   ]

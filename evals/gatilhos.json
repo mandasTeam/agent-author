@@ -1,68 +1,20 @@
 [
-  {
-    "consulta": "quero transformar o jeito que a gente faz deploy do protheus numa skill pro claude code, me ajuda a montar?",
-    "deve_disparar": true
-  },
-  {
-    "consulta": "minha skill de sql nunca é chamada, mesmo quando eu peço query. o que tá errado na description?",
-    "deve_disparar": true
-  },
-  {
-    "consulta": "escreve um SKILL.md pra gerar changelog a partir do git log",
-    "deve_disparar": true
-  },
-  {
-    "consulta": "essa skill tá com 700 linhas e o agente ignora metade, dá pra enxugar sem perder nada? skills/relatorios/SKILL.md",
-    "deve_disparar": true
-  },
-  {
-    "consulta": "tenho duas skills, uma de testes e uma de tdd, e as duas disparam juntas. junta ou separa?",
-    "deve_disparar": true
-  },
-  {
-    "consulta": "o que fizemos agora deu certo, salva isso como skill pra próxima vez",
-    "deve_disparar": true
-  },
-  {
-    "consulta": "cria um agente no .claude/agents que revisa PR e uma skill que ele usa",
-    "deve_disparar": true
-  },
-  {
-    "consulta": "monta uns casos de teste pra ver se a minha skill de commit realmente melhora alguma coisa",
-    "deve_disparar": true
-  },
-  {
-    "consulta": "melhora esse prompt de sistema do meu chatbot de atendimento, ele responde muito longo",
-    "deve_disparar": false
-  },
-  {
-    "consulta": "faz o README do repo da skill product-owner com o banner da org",
-    "deve_disparar": false,
-    "vizinha": "readme-design"
-  },
-  {
-    "consulta": "instala a skill readme-design no meu claude code",
-    "deve_disparar": false
-  },
-  {
-    "consulta": "usa a skill de pdf pra extrair as tabelas desse relatório",
-    "deve_disparar": false
-  },
-  {
-    "consulta": "quais skills eu tenho instaladas no hermes?",
-    "deve_disparar": false
-  },
-  {
-    "consulta": "planeja o MVP do app de carona da faculdade e cria as issues",
-    "deve_disparar": false,
-    "vizinha": "product-owner"
-  },
-  {
-    "consulta": "configura promptfoo pra comparar gpt e claude no meu prompt de classificação de tickets",
-    "deve_disparar": false
-  },
-  {
-    "consulta": "lista as habilidades técnicas que eu devia pôr no currículo",
-    "deve_disparar": false
-  }
+  {"consulta": "preciso de um subagente que revisa só a parte de segurança dos PRs e devolve os achados pro agente principal, me ajuda a montar?", "deve_disparar": true},
+  {"consulta": "monta o agente de extração de nota fiscal que vai rodar no meio do nosso pipeline no langgraph", "deve_disparar": true},
+  {"consulta": "nosso crew tem um pesquisador que sai do papel e escreve o artigo inteiro, como deixo ele só na pesquisa?", "deve_disparar": true},
+  {"consulta": "o agente de cobrança devolve texto solto e o orquestrador espera json, arruma o prompt dele: agents/cobranca.md", "deve_disparar": true},
+  {"consulta": "quero um worker que o orquestrador chama em paralelo pra analisar sentimento dos reviews, define entrada e saída dele", "deve_disparar": true, "reservada": true},
+  {"consulta": "esse agente de triagem fica passando o caso pro suporte e o suporte devolve, loop infinito. o que tá errado na definição dele?", "deve_disparar": true},
+  {"consulta": "cria um agente de conciliação bancária que roda depois do de extração; ele pode marcar lançamentos mas pagamento só com aprovação humana", "deve_disparar": true, "reservada": true},
+  {"consulta": "escreve o system prompt do agente verificador do nosso loop maker-checker de contratos", "deve_disparar": true},
+  {"consulta": "o manager chama o agente de pesquisa como tool mas quase nunca escolhe ele, acho que a descrição tá ruim", "deve_disparar": true, "reservada": true},
+  {"consulta": "cria uma skill pra gerar changelog a partir do git log", "deve_disparar": false, "vizinha": "skill-creator"},
+  {"consulta": "minha skill de sql nunca carrega, arruma a description dela", "deve_disparar": false, "vizinha": "skill-creator", "reservada": true},
+  {"consulta": "qual framework eu uso pra orquestrar agentes, langgraph ou crewai?", "deve_disparar": false},
+  {"consulta": "desenha a arquitetura multiagente inteira do nosso atendimento: quantos agentes, qual padrão e onde fica o estado", "deve_disparar": false},
+  {"consulta": "melhora o prompt do meu chatbot de atendimento, ele responde muito longo", "deve_disparar": false, "reservada": true},
+  {"consulta": "configura o MCP server do github no claude code", "deve_disparar": false},
+  {"consulta": "o deploy do meu agente no kubernetes tá dando OOMKilled, me ajuda?", "deve_disparar": false},
+  {"consulta": "me explica a diferença entre agente e workflow", "deve_disparar": false, "reservada": true},
+  {"consulta": "monta um dashboard com o custo de tokens por agente do nosso fluxo", "deve_disparar": false, "vizinha": "dataviz"}
 ]

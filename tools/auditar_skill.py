@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Audita skills de agente (SKILL.md e arquivos da pasta) contra as regras do skill-author.
+"""Audita skills de agente (SKILL.md e arquivos da pasta). Ferramenta de quem mantém este repo:
+confere que skills/agent-author continua uma skill bem formada.
 
 Só biblioteca padrão. ERRO = quebra carregamento ou leitura (frontmatter, nome, link, caminho
 de máquina). AVISO = corrigir ou justificar (gatilho, passo sem critério, frase sem efeito,
