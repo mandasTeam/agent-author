@@ -47,7 +47,9 @@ que não devia acontecer, `contem` para o motivo que precisa aparecer.
 
 Antes de confiar na pontuação: uma saída sabidamente boa passa e uma sabidamente ruim falha.
 Checagem que dá o mesmo resultado em todas as configurações não discrimina, e o script avisa:
-troque ou corte.
+troque ou corte, a não ser que seja guarda (uma saída sabidamente ruim reprova nela, como a de
+texto da regra acima quando a genérica erra só o formato). Guarda fica, e o relatório diz quais
+são.
 
 ## 3. Rodar
 

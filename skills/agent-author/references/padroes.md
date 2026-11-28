@@ -35,11 +35,14 @@ vale o padrão do trecho onde o agente entra.
 - Com mais agentes, o controle fica mais difícil: a fonte da Microsoft sugere 3 ou menos.
 
 **Maker-checker** (gerador-verificador, avaliador-otimizador). Caso de chat em grupo por turnos.
-- Verificador: critérios de aceite escritos e checáveis, veredito fechado (`aprovado` ou
-  `reprovado`) e feedback específico por critério. Sem critério claro, ele não decide de forma
-  consistente.
+- Verificador: critérios de aceite escritos e checáveis, veredito fechado e feedback específico
+  por critério. Sem critério claro, ele não decide de forma consistente. O veredito mora em
+  `resultado.veredito` (`aprovado` ou `reprovado`) com o feedback por critério ao lado;
+  `status: ok` quer dizer que o veredito saiu, qualquer que seja; `falhou` ou
+  `entrada_invalida`, que não deu para avaliar.
 - Criador: incorpora o feedback item a item e diz o que mudou.
 - Limite de rodadas e destino quando o limite chega (revisor humano, ou melhor versão com aviso).
+  `rodada` vem na entrada; no limite, o verificador devolve `escalar` com `destino`.
 
 **Handoff** (transferência, triagem, delegação). Um agente ativo por vez, e o controle passa
 inteiro de um para outro.

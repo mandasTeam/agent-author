@@ -9,7 +9,7 @@ conferido.
 ## Como descobrir o formato
 
 1. Procure agentes que já existem no repositório e copie o formato deles: o vizinho é o melhor
-   molde.
+   molde, e chave que ele já usa conta como conferida.
 2. Sem vizinho: veja as dependências (`pyproject.toml`, `requirements*.txt`, `package.json`) e os
    imports para saber o framework e a versão.
 3. Sem framework: a ficha já é prompt de sistema (corpo) e contrato (Entrada e Saída). O código
@@ -21,8 +21,8 @@ conferido.
 |---|---|---|---|
 | arquivo | `.claude/agents/<name>.md` | `config/agents.yaml` e `config/tasks.yaml` | código Python |
 | `name` | `name:` no frontmatter | chave do agente no YAML | `Agent(name=...)` |
-| `description` | `description:` (é por ela que o agente principal decide delegar) | `role` e `goal` | descrição do agente como ferramenta (`as_tool(tool_name=..., tool_description=...)`) ou do handoff |
-| Papel | corpo do arquivo | `role`, `goal`, `backstory` | `instructions` |
+| `description` | `description:` (é por ela que o agente principal decide delegar) | sem campo próprio: ela se resume em `role` e `goal` | descrição do agente como ferramenta (`as_tool(tool_name=..., tool_description=...)`) ou do handoff |
+| Papel | corpo do arquivo | `role` = função e domínio; `goal` = objetivo com critério; `backstory` só se mudar o resultado | `instructions` |
 | Procedimento, Limites | corpo do arquivo | `description` da task | `instructions` |
 | Saída | corpo do arquivo, com o molde | `expected_output` da task | `output_type` |
 | Ferramentas | `tools:` (lista; sem o campo, herda todas) | `tools` | `tools` |

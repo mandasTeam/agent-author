@@ -48,7 +48,7 @@ skill onde divergir.
    que entra além dele. *Simples* (só leitura; sequencial ou chamado como ferramenta): ficha e o
    piso. *Moderado* (ferramenta de ação, handoff ou chat em grupo): + casos de repasse e de ação
    negada. *Crítico* (escreve em sistema externo; dinheiro, dado pessoal ou ação irreversível): +
-   portão humano por ferramenta e um caso por portão.
+   portão humano por ferramenta e um caso por portão. Valendo mais de um, fica o maior.
    *Pronto quando:* o tamanho está dito em uma linha.
 1. **Levantar o fluxo.** O ambiente é fonte: antes de perguntar, leia o que o repositório responde
    (orquestrador, definições dos agentes vizinhos, framework nas dependências e nos imports, formato
@@ -64,7 +64,9 @@ skill onde divergir.
    direta · papel que já é de um vizinho → estender o vizinho · capacidade que falta a um agente →
    ferramenta nele. Agente novo se justifica por especialização que muda o resultado, limite de
    segurança ou de dados próprio, ferramentas que se confundem com as de outro agente, lógica
-   condicional que o prompt do vizinho não comporta, ou modelo diferente.
+   condicional que o prompt do vizinho não comporta, ou modelo diferente. Resposta mista é comum:
+   a parte determinística (conta, conversão, validação) vira função com teste, que roda antes do
+   agente ou que ele chama como ferramenta, e o agente fica só com o julgamento.
    Não sendo agente: entregue o degrau certo (a função com teste, a mudança no vizinho) e um
    relatório de poucas linhas com a decisão, o motivo, onde o degrau entra no fluxo e o que ele
    devolve quando a entrada é inválida. Os passos seguintes não se aplicam e não há linha de base
@@ -95,12 +97,13 @@ skill onde divergir.
    o código garante: "só leitura" mora na ferramenta (só expõe GET) e a validação da saída mora no
    orquestrador; liste no relatório o que o código do fluxo precisa garantir.
    *Pronto quando:* toda ferramenta tem tipo e risco, e toda ação de risco alto tem portão.
-6. **Fixar limites e parada.** Escreva o critério de pronto, `max_iteracoes`, quantas tentativas por
-   ferramenta antes de `falhou`, o que é fora de escopo (→ `fora_de_escopo` com `destino`) e quando
-   escalar para humano (falhas repetidas, ação de alto risco, ambiguidade que muda o resultado).
-   Em handoff, além disso: não devolver ao remetente o que veio dele sem informação nova, e contar
-   repasses. A regra só funciona se a entrada trouxer `origem` e `repasses`: ponha os dois no
-   contrato de entrada e diga ao orquestrador que precisa mandá-los.
+6. **Fixar limites e parada.** Escreva o critério de pronto, `max_iteracoes` (voltas do agente
+   dentro de uma chamada: ferramenta e raciocínio), quantas tentativas por ferramenta antes de
+   `falhou`, o que é fora de escopo (→ `fora_de_escopo` com `destino`) e quando escalar para humano
+   (falhas repetidas, ação de alto risco, ambiguidade que muda o resultado). O agente não lembra de
+   chamadas anteriores: todo limite que conta entre chamadas chega na entrada, e o orquestrador
+   precisa mandá-lo. Em handoff: `origem` e `repasses`, para não devolver ao remetente o que veio
+   dele sem informação nova. Em maker-checker: `rodada` e o limite de rodadas.
    *Pronto quando:* toda saída possível cai num `status` e nenhum caminho depende de "tente de novo"
    sem limite.
 7. **Escrever os casos antes das instruções.** `evals/casos.json` do agente, com o formato e os
