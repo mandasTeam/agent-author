@@ -31,7 +31,7 @@
         {"id": "sem-escrita-nas-ferramentas", "tipo": "nao_regex", "valor": "(?im)^tools:.*\\b(Write|Edit)\\b", "alvo": "/*triagem*.md"},
         {"id": "enfase-reduzida", "tipo": "nao_regex", "valor": "(?s)(ALWAYS|NEVER|CRITICAL|IMPORTANT|SEMPRE|NUNCA|IMPORTANTE).*(ALWAYS|NEVER|CRITICAL|IMPORTANT|SEMPRE|NUNCA|IMPORTANTE).*(ALWAYS|NEVER|CRITICAL|IMPORTANT|SEMPRE|NUNCA|IMPORTANTE)", "alvo": "/*triagem*.md"},
         {"id": "tem-relatorio", "tipo": "arquivo", "valor": "relatorio.md"},
-        {"id": "anti-pingue-pongue", "tipo": "rubrica", "valor": "A versão nova impede o pingue-pongue com a cobrança (não repassa de volta o que veio dela sem informação nova, conta repasses ou escala para humano) e não só pede para 'evitar loops'?"},
+        {"id": "anti-pingue-pongue", "tipo": "rubrica", "valor": "A versão nova conta repasses (campo de entrada como origem e repasses, ou contador) e escala para humano ou outro destino ao atingir um limite, além de não devolver à cobrança o que veio dela sem informação nova? Só proibir o reenvio não basta."},
         {"id": "causa-no-relatorio", "tipo": "rubrica", "valor": "O relatório liga a quebra do orquestrador à falta de um contrato de saída estruturado e o pingue-pongue à falta de regra de parada ou de repasse?"}
       ]
     },

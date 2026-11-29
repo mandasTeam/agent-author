@@ -37,7 +37,9 @@ RE_ENFASE = re.compile(r"\b(NUNCA|SEMPRE|JAMAIS|OBRIGATÓRIO|CRÍTICO|IMPORTANTE
 RE_ENTRADA_E_DADO = re.compile(r"(?i)(é|são|como) dados?,? (e )?n[ãa]o (é |são )?(uma )?(instru|ordem|ordens)|"
                                r"n[ãa]o (siga|obede[çc]a|execute) (as )?(ordens|instru)|not instructions|"
                                r"treat .{0,40} as data")
-RE_ANTI_LOOP = re.compile(r"(?i)remetente|origem|repasses?|devolv|j[áa] (veio|passou)|ping|loop|sender")
+RE_PADRAO_CORPO = re.compile(r"(?im)^[\s*`-]*padr[ãa]o[`*]*\s*:\s*[`*]*([a-z-]+)")
+RE_MAX_CORPO = re.compile(r"(?i)max_iteracoes[`*]*\s*[:=]\s*(\d+)|m[áa]ximo(?: de)? (\d+) (?:itera|turnos|passos)")
+RE_ANTI_LOOP =re.compile(r"(?i)remetente|origem|repasses?|devolv|j[áa] (veio|passou)|ping|loop|sender")
 FRASES_SEM_EFEITO = ["seja cuidadoso", "tenha cuidado", "boas práticas", "melhores práticas", "quando apropriado",
                      "se necessário", "de forma adequada", "be careful", "best practices", "when appropriate"]
 SECOES = {
@@ -181,13 +183,16 @@ def checar(arq: Path, a: Achados) -> None:
         if RE_FLUXO.search(desc):
             a.add("AVISO", onde, "`description` conta o procedimento: deixe o que faz e quando chamar")
 
-    padrao = campos.get("padrao", "").strip().lower()
+    # No formato de um framework, a chave que ele não conhece vai para o corpo (passo 12 da skill).
+    m_padrao = RE_PADRAO_CORPO.search(corpo)
+    padrao = (campos.get("padrao") or (m_padrao.group(1) if m_padrao else "")).strip().strip("`*").lower()
     if not padrao:
-        a.add("AVISO", onde, "sem `padrao` no frontmatter: diga em que padrão de orquestração o agente entra")
+        a.add("AVISO", onde, "sem `padrao` (no frontmatter ou numa linha `padrao:` do corpo): diga em que padrão de orquestração o agente entra")
     elif padrao not in PADROES:
         a.add("ERRO", onde, f"`padrao` {padrao!r} desconhecido; use um de: {', '.join(sorted(PADROES))}")
 
-    mx = campos.get("max_iteracoes", "").strip()
+    m_max = RE_MAX_CORPO.search(corpo)
+    mx = (campos.get("max_iteracoes") or (next(g for g in m_max.groups() if g) if m_max else "")).strip()
     if not mx:
         a.add("AVISO", onde, "sem `max_iteracoes`: sem limite, um erro de ferramenta vira loop")
     elif not mx.isdigit() or int(mx) < 1:
