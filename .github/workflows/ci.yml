@@ -15,10 +15,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -v
+      - name: A ficha do agente passa no próprio auditor
+        run: python skills/agent-author/scripts/auditar_agente.py agents/
       - name: A skill passa na própria auditoria
         run: python tools/auditar_skill.py skills/
-      - name: Os casos de teste da skill são JSON válido
-        run: python -c "import json; json.load(open('evals/casos.json', encoding='utf-8')); json.load(open('evals/gatilhos.json', encoding='utf-8'))"
+      - name: Os casos de teste do agente e da skill são JSON válido
+        run: python -c "import glob, json; [json.load(open(p, encoding='utf-8')) for p in ['evals/casos.json', 'evals/gatilhos.json'] + glob.glob('evals/agente/**/*.json', recursive=True)]"
       - run: pip install -r tools/requirements.txt
       - name: Arte do README gera sem erro
         run: python tools/build_banner.py
