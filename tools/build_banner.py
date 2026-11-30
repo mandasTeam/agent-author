@@ -53,18 +53,18 @@ X = T.extra
 
 CONFIG = {
     "name": ("agent", "author"),
-    "repo": "mandasTeam/skill-author",
+    "repo": "mandasTeam/agent-author",
     "tagline": "Do fluxo ao especialista, com prova.",
     "about": [
-        ("Skill no formato ", "r"), ("SKILL.md", "a"),
-        (" que guia o agente a criar e revisar um agente especialista para um fluxo de orquestração. "
+        ("Agente orquestrável com contrato JSON e uma skill no formato ", "r"), ("SKILL.md", "a"),
+        (" para criar e revisar um agente especialista para um fluxo de orquestração. "
          "Ele fecha o lugar no fluxo e o contrato antes das instruções, mede a versão genérica e só "
          "escreve o que corrige o que deu errado.", "r"),
     ],
     "promises": ["contrato com status em toda resposta",
                  "ferramenta com risco, parada com destino",
                  "melhora medida contra a linha de base"],
-    "terminal": ("~/skill-author", "$ ls skills/agent-author", "SKILL.md  references/  scripts/"),
+    "terminal": ("~/agent-author", "$ ls agents skills", "agent-author.md  agent-author/"),
     "plinth": "HEFESTO",
     "steps": [
         ("I", "Fluxo", "Padrão, quem chama, quem recebe a saída e os vizinhos. O repositório responde antes do usuário."),
@@ -81,7 +81,7 @@ CONFIG = {
         ("Nova", "Do zero, de um passo manual do fluxo ou de um agente genérico. O lugar no fluxo vira contrato."),
         ("Revisão", "Quebra o parser, esconde erro, entra em loop, invade o vizinho. O sintoma diz onde mexer; a versão atual é a linha de base."),
     ],
-    "modes_note": "Criar skill, o código do orquestrador e o deploy do agente ficam fora desta skill.",
+    "modes_note": "Criar skill, o código do orquestrador e o deploy do agente ficam fora deste agente.",
     "deliver": [
         ("agentes/<nome>/agente.md", "a ficha: papel, posição no fluxo, contrato de entrada e saída, "
                                      "ferramentas com risco, procedimento e parada"),
@@ -90,17 +90,17 @@ CONFIG = {
         ("quando não é agente", "a função com teste ou a mudança no vizinho, com o motivo"),
         ("relatório", "com e sem a ficha por caso, auditoria e as decisões tomadas"),
     ],
-    "clone": "$ git clone https://github.com/mandasTeam/skill-author.git",
+    "clone": "$ git clone https://github.com/mandasTeam/agent-author.git",
     "agents": [
-        ("Hermes Agent", "adicione <clone>/skills em skills.external_dirs no config.yaml"),
-        ("Claude Code", "$ cp -r skill-author/skills/agent-author ~/.claude/skills/"),
-        ("Só no projeto", "$ cp -r skill-author/skills/agent-author <projeto>/.claude/skills/"),
-        ("Outros agentes", "copie skills/agent-author/ para a pasta de skills do agente"),
+        ("Orquestrador", "agents/agent-author.md é a instrução do agente; o JSON de Saída valida a resposta"),
+        ("Skills", "mantenha agents/ e skills/ lado a lado: a ficha aponta para skills/agent-author/SKILL.md"),
+        ("Chat de texto", "envie a ficha, a skill e os dados da tarefa"),
     ],
-    "usage": "o agente carrega a skill sozinho; no Claude Code, /agent-author chama direto",
+    "usage": "a ficha é a fonte; o arquivo de um framework específico deriva dela",
     "audit_label": "auditoria e placar pedem só Python 3.10+, sem dependência",
     "audit": "$ python skills/agent-author/scripts/auditar_agente.py <ficha-ou-pasta>",
     "tree": [
+        ("agents/agent-author.md", "ficha: contrato JSON, ferramentas, limites"),
         ("skills/agent-author/", ""),
         ("├── SKILL.md", "procedimento, modo revisão, armadilhas"),
         ("├── references/", "carregadas só no passo que pede"),
@@ -110,7 +110,7 @@ CONFIG = {
         ("│   ├── escrita.md", "como escrever instrução para agente"),
         ("│   └── adaptadores.md", "da ficha para o formato do framework"),
         ("└── scripts/", "auditar_agente.py e pontuar_evals.py"),
-        ("evals/", "os casos desta própria skill"),
+        ("evals/", "casos da skill e, em evals/agente/, do contrato do agente"),
         ("tests/", "unittest sem rede"),
         ("tools/", "auditar_skill.py e build_banner.py, de quem mantém"),
     ],
@@ -466,8 +466,8 @@ def folio(c: dict, f: dict[str, Font]) -> str:
         "Como funciona: " + ", ".join(nm for _, nm, _ in c["steps"]).lower() + ".",
         "Dois modos: nova, do zero ou de um passo do fluxo, e revisão de agente existente. " + c["modes_note"],
         "O que sai: a ficha do agente com contrato, ferramentas e parada, os casos em evals, o arquivo no formato do framework e um relatório com e sem a ficha.",
-        "Instalação: clone o repo e copie skills/agent-author para as skills do agente"
-        " (Hermes Agent, Claude Code ou outro que leia SKILL.md). Licença MIT.",
+        "Instalação: clone o repo e use agents/agent-author.md como instrução do agente, com"
+        " skills/agent-author ao lado, em qualquer orquestrador ou assistente. Licença MIT.",
     ])
     assert not re.search(r"https?:|[<>]", title), "alt com URL ou < > quebra no GitHub"
     return svg(W, h, title, "".join(head + body) + f"<defs>{G.defs()}</defs>", style)

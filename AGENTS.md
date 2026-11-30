@@ -1,12 +1,16 @@
 # Para quem mantém este repositório
 
-A skill em `skills/agent-author/` é o produto: ela guia a criação e a revisão de um agente
-especialista que entra num fluxo de orquestração. O resto serve para provar que ela funciona.
+O produto é o agente `agents/agent-author.md`: uma ficha orquestrável (contrato JSON de entrada e
+saída, ferramentas com risco, parada) que um orquestrador ou uma pessoa chama para criar ou revisar
+um agente especialista. O método que ele segue é a skill em `skills/agent-author/`, que a ficha
+referencia por caminho relativo; mantenha `agents/` e `skills/` lado a lado. O resto serve para
+provar que os dois funcionam.
 
 ## Comandos
 
 ```bash
-python -m unittest discover -s tests                 # testes dos scripts, sem rede
+python -m unittest discover -s tests                 # testes dos scripts e da instalação, sem rede
+python skills/agent-author/scripts/auditar_agente.py agents/   # a ficha do agente passa no próprio auditor
 python tools/auditar_skill.py skills/                # a skill continua uma SKILL.md bem formada
 python tools/build_banner.py --readme                # regenera a folha do README e o alt
 ```
@@ -15,7 +19,8 @@ python tools/build_banner.py --readme                # regenera a folha do READM
 caracteres, passo sem critério, ponteiro quebrado). Ele é de quem mantém, não do produto: a skill
 audita fichas de agente com `scripts/auditar_agente.py`.
 
-`evals/casos.json` e `evals/gatilhos.json` são os casos desta skill. `evals/arquivos/` guarda
+`evals/casos.json` e `evals/gatilhos.json` são os casos desta skill; `evals/agente/` guarda os
+casos do contrato do agente, um por `status`. `evals/arquivos/` guarda
 entradas propositalmente ruins (o agente de triagem quebrado): não audite `evals/` nem corrija esses
 arquivos. Rodadas de avaliação vão para fora do repo.
 

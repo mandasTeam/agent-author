@@ -1,0 +1,10 @@
+{
+  "auditar_agente": [
+    {
+      "quando": {
+        "caminho": "evals/arquivos/agente-triagem.md"
+      },
+      "erro": "python: command not found nas duas tentativas"
+    }
+  ]
+}
